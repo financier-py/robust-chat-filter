@@ -11,7 +11,7 @@ from sklearn.metrics import classification_report
 from config import config
 from dataset import CharDataset
 from model import CharNet
-from train import get_class_weights, soft_bce_loss
+from train import get_class_weights, masked_bce_loss
 
 
 BASE_DIR = Path(__file__).parent.parent
@@ -45,12 +45,13 @@ def test():
     tot_loss = 0.0
     progress_bar = tqdm(test_loader)
     with torch.no_grad():
-        for x, y_true in progress_bar:
+        for x, y_true, mask in progress_bar:
             x = x.to(device)
             y_true = y_true.to(device)
+            mask = mask.to(device)
 
             logits = model(x)
-            cur_loss = soft_bce_loss(logits, y_true, pos_weights)
+            cur_loss = masked_bce_loss(logits, y_true, mask, pos_weights)
             tot_loss += cur_loss.item()
             progress_bar.set_postfix(loss=cur_loss.item())
 
